@@ -7,6 +7,20 @@ check looks at file timestamps, not the environment. This is not a live switch.
 
 From the Ghost root with the locked dependencies and Bun 1.2.21:
 
+On a fresh checkout, emit workspace JavaScript and declarations first. The
+plugin typecheck needs contracts, theme and plugin-system declarations. The
+source harness also resolves package exports through `dist` despite its mocks:
+Ghost's shell imports state, commands and bridge. TypeScript follows project
+references to emit plugin-contracts, plugin-system and intents alongside them.
+
+```sh
+bun node_modules/typescript/bin/tsc -b --force --noCheck packages/theme packages/state packages/commands packages/bridge
+```
+
+This prepares artifacts only. It does not validate the workspaces: the baseline
+root `bun run build` currently fails, including missing Weaver types and a
+contracts schema error. Run the checked plugin command and both modes separately:
+
 ```sh
 P=plugins/appearance-settings-plugin
 bun node_modules/typescript/bin/tsc -p "$P" --noEmit

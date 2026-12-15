@@ -1,4 +1,4 @@
-import type { ThemeService } from "@ghost-shell/contracts";
+import type { ThemeService } from "@ghost-shell/contracts/services";
 import { parseResolvedPlan } from "@pylons/contracts";
 import { createRuntime, createVersionOwnership, type Runtime } from "@pylons/core";
 
