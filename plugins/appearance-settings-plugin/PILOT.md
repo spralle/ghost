@@ -12,9 +12,12 @@ plugin typecheck needs contracts, theme and plugin-system declarations. The
 source harness also resolves package exports through `dist` despite its mocks:
 Ghost's shell imports state, commands and bridge. TypeScript follows project
 references to emit plugin-contracts, plugin-system and intents alongside them.
+Vite resolves the plugin's local `file:` copy of `@ghost-shell/contracts`,
+so emit its `dist/plugin.js` separately before the first build.
 
 ```sh
 bun node_modules/typescript/bin/tsc -b --force --noCheck packages/theme packages/state packages/commands packages/bridge
+bun node_modules/typescript/bin/tsc -b --force --noCheck plugins/appearance-settings-plugin/node_modules/@ghost-shell/contracts
 ```
 
 This prepares artifacts only. It does not validate the workspaces: the baseline
