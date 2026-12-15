@@ -2,6 +2,9 @@ import { federation } from "@module-federation/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  define: {
+    __GHOST_PYLONS_APPEARANCE__: JSON.stringify(process.env.GHOST_PYLONS_APPEARANCE === "1"),
+  },
   resolve: {
     conditions: ["source"],
   },
