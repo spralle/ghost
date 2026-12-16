@@ -42,23 +42,23 @@ build  # rollback: leave the output disabled
 
 Check after each disabled build that the same `rg` search returns no matches.
 Enabled output should contain a dynamic import in `plugin-parts` and a separate
-gallery chunk (about 41 kB minified in this pilot). Reload the rebuilt plugin.
+gallery chunk (about 44 kB minified, up from 41 kB with RC1). Reload the rebuilt plugin.
 The source checks use separate processes to isolate Bun module aliases and
 happy-dom globals. They exercise Ghost's actual builtin registration, service,
 registry, panel and default themes offline, not a deployed remote or backend.
 The lost-service case intentionally logs `Gallery unavailable`. The timeout
 case takes about four seconds.
 
-The host-only plan has no plugins or artifacts. A private capability invokes
-the existing service once, not a replacement registry. Initial rendering and
-all other actions stay in Ghost. Failure leaves the initial gallery in place
-without retry. Closing fences pending work; it cannot undo a Ghost call already
-started. The pilot allows 5 s overall, 4 s for invocation and 500 ms to observe
-cleanup. The runtime is released on settlement or close, whichever comes first.
+`@pylons/contracts` and `@pylons/core` are pinned to `0.1.0-rc.2`. The adapter
+uses `fromAbortSignal` and `invokeHostMethod` instead of assembling a runtime
+and empty plan. Authorization and readiness both check that the panel is still
+mounted with the same service. The private capability calls the existing
+`loadAllThemes()` once. Ghost still owns the registry, rendering and all other
+actions.
 
-**RC1 integration friction:** Even this single host call needs an empty parsed
-plan with matching authorization, ownership, clock, bounds, observer, diagnostics,
-deny-only policy/loader and an AbortSignal bridge. A public host-only options
-helper and AbortSignal adapter would remove much of that setup. Core reports
-invocation timeout as `provider-failed`, so the UI cannot distinguish it from
-a provider exception by result code alone.
+Ghost allows 5 s overall, including the dynamic import. Invocation has a 4 s
+timeout and cleanup has a separate 500 ms limit. Cleanup failures log a warning.
+RC2 reports both invocation timeout and provider exceptions as `provider-failed`.
+A failed load leaves the initial gallery in place
+without retry. Closing fences pending work but cannot undo a Ghost call that
+has already started.

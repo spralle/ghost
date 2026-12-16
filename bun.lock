@@ -477,8 +477,8 @@
         "@ghost-shell/contracts": "file:../../packages/plugin-contracts",
         "@ghost-shell/plugin-system": "workspace:*",
         "@ghost-shell/theme": "workspace:*",
-        "@pylons/contracts": "0.1.0-rc.1",
-        "@pylons/core": "0.1.0-rc.1",
+        "@pylons/contracts": "0.1.0-rc.2",
+        "@pylons/core": "0.1.0-rc.2",
       },
       "devDependencies": {
         "@module-federation/vite": "^1.8.1",
@@ -1128,9 +1128,9 @@
 
     "@oxc-resolver/binding-win32-x64-msvc": ["@oxc-resolver/binding-win32-x64-msvc@11.24.2", "", { "os": "win32", "cpu": "x64" }, "sha512-UqGPmo56KDfLlfXFAFIrNflHT8tFxWGEivWg3Zeyp4Uy2NlKN1FGPr6/BxcLGG3+kZ6Wp14g5Uj+n71boqZfiw=="],
 
-    "@pylons/contracts": ["@pylons/contracts@0.1.0-rc.1", "", {}, "sha512-KqbsAh9ROVB8NBD9SKY+x6jCwBsOoOj+HZmQPMOASafpvqDZJq7SMX7raq4maXYBtkz6/rEtWNTPR0q9ahFumg=="],
+    "@pylons/contracts": ["@pylons/contracts@0.1.0-rc.2", "", {}, "sha512-1nPC/uMS+OKLnFAbrXRgcURqKyRXNzdoh0f6qRWoqgGumEdvSvnocI/hPOc8nU0byCN7LzcazhplWItzif6hzw=="],
 
-    "@pylons/core": ["@pylons/core@0.1.0-rc.1", "", { "dependencies": { "@pylons/contracts": "0.1.0-rc.1" } }, "sha512-3IiMrmW5WoUJRJu4Iixhnvh2fhuoTfgFAzeJ2QInWd2q57KqCqQ3Z17gbqcjIqCbb2ZGh/mIAh8+fyLXSwssNw=="],
+    "@pylons/core": ["@pylons/core@0.1.0-rc.2", "", { "dependencies": { "@pylons/contracts": "0.1.0-rc.2" } }, "sha512-hvRXLTRnfwR+bYo1SsZ/SfGMzLMFRSyFPEGcpRipRwNwIZu5Ia949AhJ7HcUjSFeTkKZWwBtm9+D+R5sXUwrwg=="],
 
     "@radix-ui/number": ["@radix-ui/number@1.1.1", "", {}, "sha512-MkKCwxlXTgz6CFoJx3pCwn07GKp36+aZyu/u2Ln2VrA5DcdyCZkASEDBTd8x5whTQQL5CiYf4prXKLcgQdv29g=="],
 
