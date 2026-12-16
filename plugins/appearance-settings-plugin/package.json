@@ -33,7 +33,9 @@
   "dependencies": {
     "@ghost-shell/contracts": "file:../../packages/plugin-contracts",
     "@ghost-shell/theme": "workspace:*",
-    "@ghost-shell/plugin-system": "workspace:*"
+    "@ghost-shell/plugin-system": "workspace:*",
+    "@pylons/contracts": "0.1.0-rc.2",
+    "@pylons/core": "0.1.0-rc.2"
   },
   "devDependencies": {
     "@module-federation/vite": "^1.8.1",

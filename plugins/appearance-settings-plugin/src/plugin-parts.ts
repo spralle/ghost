@@ -15,6 +15,7 @@ import {
 import { APPEARANCE_SECTION_TARGET, pluginContract } from "./plugin-contract-expose.js";
 
 const APPEARANCE_PLUGIN_ID = pluginContract.manifest.id;
+declare const __GHOST_PYLONS_APPEARANCE__: boolean;
 
 type AppearanceRuntime = {
   services: { getService<T = unknown>(id: string): T | null };
@@ -125,6 +126,38 @@ function cleanupMountedSections(): void {
 // Mount implementation
 // ---------------------------------------------------------------------------
 
+async function loadPilot(service: ThemeService, ready: () => boolean, signal: AbortSignal) {
+  const stopped = new Promise<never>((_, reject) => {
+    signal.addEventListener("abort", () => reject(new Error("Gallery stopped")), { once: true });
+  });
+  const { loadThemes } = await Promise.race([import("./pylons-gallery.js"), stopped]);
+  await Promise.race([loadThemes(service, ready, signal), stopped]);
+}
+
+function loadGallery(runtime: AppearanceRuntime, service: ThemeService, refresh: () => void) {
+  let mounted = true;
+  const pilot = typeof __GHOST_PYLONS_APPEARANCE__ !== "undefined" && __GHOST_PYLONS_APPEARANCE__;
+  const controller = pilot ? new AbortController() : undefined;
+  const ready = () => mounted && runtime.services.getService<ThemeService>(THEME_SERVICE_ID) === service;
+  const timeout = controller && setTimeout(() => controller.abort(), 5000);
+  const loading = pilot && controller ? loadPilot(service, ready, controller.signal) : service.loadAllThemes();
+
+  loading
+    .then(() => {
+      if (mounted && (!controller || (!controller.signal.aborted && ready()))) refresh();
+    })
+    .catch((err) => {
+      if (mounted) console.warn("[appearance-settings] Theme loading failed:", err);
+    })
+    .finally(() => clearTimeout(timeout));
+
+  return () => {
+    mounted = false;
+    clearTimeout(timeout);
+    controller?.abort();
+  };
+}
+
 const mountAppearancePart: MountPartFn = async (target, context) => {
   const runtime = context.runtime as unknown as AppearanceRuntime;
   const themeService = runtime.services.getService<ThemeService>(THEME_SERVICE_ID);
@@ -146,18 +179,9 @@ const mountAppearancePart: MountPartFn = async (target, context) => {
   injectAppearanceStyles();
 
   // Kick off lazy loading of all theme plugins for the gallery.
-  const loadPromise = themeService.loadAllThemes();
-
-  renderPanel(target, themeService, activityService);
-
-  // Re-render after all themes have loaded (may discover additional themes).
-  loadPromise
-    .then(() => {
-      renderPanel(target, themeService, activityService);
-    })
-    .catch((err) => {
-      console.warn("[appearance-settings] Theme loading failed:", err);
-    });
+  const refresh = () => renderPanel(target, themeService, activityService);
+  const stopLoading = loadGallery(runtime, themeService, refresh);
+  refresh();
 
   // Mount contributed sections and subscribe to registry changes.
   let registrySub: { dispose(): void } | undefined;
@@ -170,6 +194,7 @@ const mountAppearancePart: MountPartFn = async (target, context) => {
 
   return {
     unmount() {
+      stopLoading();
       registrySub?.dispose();
       cleanupMountedSections();
       revokeGalleryBlobUrls();
